@@ -1,103 +1,67 @@
-# Library Management App
+# Stacks: Library Borrowing Tracker
 
-A React app that lets library members borrow and return books. Every withdrawal, due date, return date and fine is saved in `db.json`, which `json-server` serves as a REST API.
+> Built by [Your Name] ([Your Roll No])
 
-## Tech stack
+Stacks tracks who has borrowed which book and when it is due. Each loan is saved to `db.json`, so the history stays after you close the browser.
 
-- React 18 (built with Vite)
-- json-server 0.17.4 (uses `db.json` as the database)
-- Plain CSS
+## Quick start
 
-## Features
+```bash
+npm install
+npm run api    # terminal 1: database API on port 3000
+npm run dev    # terminal 2: app on port 5173
+```
 
-- Choose a member and see their full loan history (issued, due, returned, status, fine)
-- Search the catalogue by title, author or category
-- Borrow a book (due in 14 days) and return it
-- Status shown as Borrowed, Overdue or Returned
-- Fine of Rs 2 per day for late returns
-- Rules: maximum 3 books at a time, no borrowing while a book is overdue, one copy of a title per member
+Open **http://localhost:5173**. Keep both terminals running.
 
-## Database design (`db.json`)
+## What you can do
 
-| Collection | Fields |
+- **See your history.** Every past and current loan appears in a table with its issue date, due date, return date, status and fine.
+- **Find a book.** Search by title, author or category.
+- **Borrow and return.** One click each. Available copies update automatically.
+- **Stay on top of due dates.** Loans are marked Borrowed, Overdue or Returned, and the summary cards at the top show books on loan, overdue count and total fines.
+
+## How the data is organised
+
+The database has three lists that link together:
+
+```
+users  ──<  loans  >──  books
+```
+
+- A **user** can have many loans.
+- A **book** can appear in many loans over time.
+- A **loan** connects one user to one book and records the dates and any fine.
+
+An empty `returnDate` means the book is still out.
+
+## Default settings
+
+Change these in `src/rules.js`:
+
+| Setting | Default |
 |---|---|
-| `users` | id, name, memberId, email |
-| `books` | id, title, author, category, total, available |
-| `loans` | id, userId, bookId, issueDate, dueDate, returnDate, fine |
+| Loan period | 14 days |
+| Books per member | 3 |
+| Late fine | Rs 2 per day |
 
-A loan with `returnDate: null` is still active. Status (Borrowed or Overdue) is worked out from the due date when the page loads.
+## Viewing the raw data
 
-## Project structure
+With the API running, these links show the stored data in your browser:
 
-```
-library-react/
-├── db.json
-├── package.json
-├── index.html
-├── vite.config.js
-└── src/
-    ├── main.jsx
-    ├── App.jsx
-    ├── api.js
-    ├── rules.js
-    ├── style.css
-    └── components/
-        ├── Summary.jsx
-        ├── LoanTable.jsx
-        └── Catalogue.jsx
-```
+- http://localhost:3000/users
+- http://localhost:3000/books
+- http://localhost:3000/loans
+- http://localhost:3000/loans?userId=1 (one member's history)
 
-## Requirements
+## If something goes wrong
 
-- Node.js 18 or newer (check with `node -v`)
-
-## How to run
-
-1. Open a terminal in the project folder.
-2. Install the packages:
-   ```
-   npm install
-   ```
-3. Start the API (terminal 1). Leave it running:
-   ```
-   npm run api
-   ```
-4. Start the React app (terminal 2):
-   ```
-   npm run dev
-   ```
-
-## How to access it
-
-| What | URL |
+| Problem | Fix |
 |---|---|
-| The app | http://localhost:5173 |
-| API: all loans | http://localhost:3000/loans |
-| API: all books | http://localhost:3000/books |
-| API: all users | http://localhost:3000/users |
-| API: one member's loans | http://localhost:3000/loans?userId=1 |
+| Page says "Cannot reach the API" | Start `npm run api` and refresh |
+| Port already in use | Close the old terminal, then start again |
+| Want fresh sample data | Stop the API and replace `db.json` with your original copy |
 
-You can open the API links in a browser to see the raw data. Both terminals must be running, or the page shows "Cannot reach the API".
+## Built with
 
-## How to use
-
-1. Pick a member from the **Member** dropdown at the top right.
-2. Borrow a book: find it in the **Catalogue** and click **Borrow**.
-3. Return a book: click **Return** next to it in **My loans**.
-4. Open `db.json` to see the saved history. It updates after each borrow or return.
-
-## Changing the rules
-
-Edit the values at the top of `src/rules.js`:
-
-```js
-export const LOAN_DAYS = 14;     // loan period in days
-export const MAX_ACTIVE = 3;     // books a member can hold at once
-export const FINE_PER_DAY = 2;   // fine in Rs per overdue day
-```
-
-## Troubleshooting
-
-- **"Cannot reach the API"**: run `npm run api` and refresh the page.
-- **Port already in use**: close the old terminal, or change the port in the `api` script and in `src/api.js`.
-- **Reset the data**: stop the API, restore the original `db.json`, and start it again.
+React, Vite, json-server and CSS.
