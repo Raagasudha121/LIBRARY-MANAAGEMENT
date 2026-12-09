@@ -1,7 +1,5 @@
 # Stacks: Library Borrowing Tracker
 
-> Built by [Your Name] ([Your Roll No])
-
 Stacks tracks who has borrowed which book and when it is due. Each loan is saved to `db.json`, so the history stays after you close the browser.
 
 ## Quick start
